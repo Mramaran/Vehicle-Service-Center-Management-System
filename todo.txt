@@ -1,0 +1,10 @@
+| Category            | Status    | Notes                                     |
+| ------------------- | --------- | ----------------------------------------- |
+| Email validation    | ✓ Working | Good format checking                      |
+| Duplicate detection | ✓ Working | Wrong HTTP status (400 vs 409)            |
+| Pagination          | ✓ Working | Proper constraints implemented            |
+| Year validation     | ❌ Missing | Critical for data integrity               |
+| Mileage validation  | ❌ Missing | Allows negative/absurd values             |
+| Cost validation     | ❌ Missing | Needs decimal precision control           |
+| Date ordering       | ❌ Missing | scheduled_date can be before booking_date |
+| Status enums        | ❌ Missing | Currently accepts any string              |

@@ -1,0 +1,143 @@
+Vehicle Service Center Management System
+Project Overview
+You'll build a full-stack application for a vehicle service center to manage customer bookings, services, and mechanics. This project will help you practice CRUD operations, API integration, and state management in a realistic scenario.
+________________________________________
+Database Design (SQLite)
+Table 1: Customers
+CREATE TABLE customers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    phone TEXT NOT NULL,
+    address TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+Table 2: Vehicles
+CREATE TABLE vehicles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL,
+    make TEXT NOT NULL,
+    model TEXT NOT NULL,
+    year INTEGER NOT NULL,
+    license_plate TEXT UNIQUE NOT NULL,
+    mileage INTEGER,
+    last_service_date DATE,
+    FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE
+);
+Table 3: ServiceBookings
+CREATE TABLE service_bookings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    vehicle_id INTEGER NOT NULL,
+    service_type TEXT NOT NULL CHECK(service_type IN ('Routine', 'Repair', 'Accident', 'Custom')),
+    booking_date DATE NOT NULL,
+    scheduled_date DATE NOT NULL,
+    status TEXT DEFAULT 'Pending' CHECK(status IN ('Pending', 'In Progress', 'Completed', 'Cancelled')),
+    estimated_cost DECIMAL(10,2),
+    actual_cost DECIMAL(10,2),
+    mechanic_notes TEXT,
+    customer_notes TEXT,
+    FOREIGN KEY (vehicle_id) REFERENCES vehicles(id) ON DELETE CASCADE
+);
+
+________________________________________
+Backend API Endpoints (FAST API)
+1. Customer Endpoints
+POST    /customers              - Create new customer
+GET     /customers              - Get all customers (with pagination)
+GET     /customers/{id}         - Get customer by ID
+PUT     /customers/{id}         - Update customer
+DELETE  /customers/{id}         - Delete customer
+GET     /customers/search       - Search customers by name/email/phone (query params)
+2. Vehicle Endpoints
+POST    /vehicles               - Add new vehicle
+GET     /vehicles               - Get all vehicles
+GET     /vehicles/{id}          - Get vehicle by ID
+GET     /vehicles/customer/{customer_id} - Get vehicles by customer
+PUT     /vehicles/{id}          - Update vehicle
+DELETE  /vehicles/{id}          - Delete vehicle
+GET     /vehicles/filter        - Filter by make/model/year (query params)
+3. Service Booking Endpoints
+POST    /bookings               - Create new booking
+GET     /bookings               - Get all bookings
+GET     /bookings/{id}          - Get booking by ID
+GET     /bookings/status/{status} - Get bookings by status
+GET     /bookings/date/{date}   - Get bookings for specific date
+PUT     /bookings/{id}          - Update booking
+PUT     /bookings/{id}/status   - Update booking status
+DELETE  /bookings/{id}          - Delete booking
+GET     /bookings/search        - Search by vehicle/customer (query params)
+GET     /bookings/upcoming      - Get upcoming bookings (next 7 days)
+Example Query Parameters:
+•	?page=1&limit=10
+•	?make=Toyota&year=2020
+•	?status=Completed&from_date=2024-01-01
+•	?search=johndoe@email.com
+________________________________________
+Frontend Pages (Next.js)
+Page 1: Dashboard (/dashboard)
+•	Display statistics (total customers, pending bookings, etc.)
+•	Show upcoming bookings for today
+•	Quick links to all sections
+Page 2: Customer Management (/customers)
+Sub-pages:
+•	Customer List (/customers/list)
+o	Table showing all customers
+o	Search bar to filter customers
+o	Sort by name/registration date
+o	Action buttons (View, Edit, Delete)
+•	Add Customer (/customers/add)
+o	Form with validation
+o	Success/error messages
+o	Redirect to customer list on success
+•	Customer Details (/customers/[id])
+o	Customer information
+o	List of their vehicles
+o	Option to add new vehicle
+Page 3: Vehicle Management (/vehicles)
+Sub-pages:
+•	Vehicle List (/vehicles/list)
+o	Display all vehicles with filters
+o	Search by license plate/make/model
+o	Filter by year range
+•	Add Vehicle (/vehicles/add)
+o	Form with customer dropdown
+o	Validation for license plate uniqueness
+Page 4: Service Bookings (/bookings)
+Sub-pages:
+•	Booking Calendar (/bookings/calendar)
+o	View bookings by date
+o	Color-coded by status
+•	Create Booking (/bookings/create)
+o	Step-by-step form
+o	Vehicle selection
+o	Date picker with validation
+o	Cost estimation
+•	Booking List (/bookings/list)
+o	Filter by status (Pending, In Progress, etc.)
+o	Sort by date/cost
+o	Update status with dropdown
+Page 5: Search & Reports (/reports)
+•	Advanced search across all tables
+•	Filter bookings by date range, cost range
+•	Export search results
+Page 6: Error Pages
+•	404 Page Not Found
+•	500 Internal Server Error
+•	Custom error page for API failures
+________________________________________
+Backend Must-Haves:
+•	Proper exception handling with custom error messages
+•	Input validation using Pydantic
+•	Clear and consistent API endpoints
+•	Proper HTTP status codes
+•	CORS configuration
+•	Comprehensive search/filter endpoints
+Frontend Must-Haves:
+•	Responsive design with Tailwind CSS
+•	Loading states for all async operations
+•	Error boundaries and error pages
+•	Form validation
+•	Context API for state management
+•	Clean, reusable components
+•	Proper useEffect cleanup
+•	Search, sort, and filter functionality
