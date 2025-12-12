@@ -15,6 +15,54 @@ class VehicleCreate(BaseModel):
     mileage: Optional[int] = None
     last_service_date: Optional[date] = None
     
+    @field_validator('make')
+    @classmethod
+    def validate_make(cls, v):
+        if not v or not v.strip():
+            raise ValueError('Make cannot be empty')
+        v = v.strip()
+        if len(v) < 2:
+            raise ValueError('Make must be at least 2 characters long')
+        if len(v) > 50:
+            raise ValueError('Make must not exceed 50 characters')
+        return v
+    
+    @field_validator('model')
+    @classmethod
+    def validate_model(cls, v):
+        if not v or not v.strip():
+            raise ValueError('Model cannot be empty')
+        v = v.strip()
+        if len(v) < 1:
+            raise ValueError('Model must be at least 1 character long')
+        if len(v) > 50:
+            raise ValueError('Model must not exceed 50 characters')
+        return v
+    
+    @field_validator('license_plate')
+    @classmethod
+    def validate_license_plate(cls, v):
+        if not v or not v.strip():
+            raise ValueError('License plate cannot be empty')
+        v = v.strip().upper()  # Normalize to uppercase
+        if len(v) < 2:
+            raise ValueError('License plate must be at least 2 characters long')
+        if len(v) > 20:
+            raise ValueError('License plate must not exceed 20 characters')
+        # Allow alphanumeric and common special characters
+        import re
+        if not re.match(r'^[A-Z0-9\-\s]+$', v):
+            raise ValueError('License plate can only contain letters, numbers, hyphens, and spaces')
+        return v
+    
+    @field_validator('last_service_date')
+    @classmethod
+    def validate_last_service_date(cls, v):
+        if v is not None:
+            if v > date.today():
+                raise ValueError('Last service date cannot be in the future')
+        return v
+    
     @field_validator('customer_id')
     @classmethod
     def validate_customer_id(cls, v):
@@ -50,6 +98,60 @@ class VehicleUpdate(BaseModel):
     license_plate: Optional[str] = None
     mileage: Optional[int] = None
     last_service_date: Optional[date] = None
+    
+    @field_validator('make')
+    @classmethod
+    def validate_make(cls, v):
+        if v is not None:
+            if not v or not v.strip():
+                raise ValueError('Make cannot be empty')
+            v = v.strip()
+            if len(v) < 2:
+                raise ValueError('Make must be at least 2 characters long')
+            if len(v) > 50:
+                raise ValueError('Make must not exceed 50 characters')
+            return v
+        return v
+    
+    @field_validator('model')
+    @classmethod
+    def validate_model(cls, v):
+        if v is not None:
+            if not v or not v.strip():
+                raise ValueError('Model cannot be empty')
+            v = v.strip()
+            if len(v) < 1:
+                raise ValueError('Model must be at least 1 character long')
+            if len(v) > 50:
+                raise ValueError('Model must not exceed 50 characters')
+            return v
+        return v
+    
+    @field_validator('license_plate')
+    @classmethod
+    def validate_license_plate(cls, v):
+        if v is not None:
+            if not v or not v.strip():
+                raise ValueError('License plate cannot be empty')
+            v = v.strip().upper()  # Normalize to uppercase
+            if len(v) < 2:
+                raise ValueError('License plate must be at least 2 characters long')
+            if len(v) > 20:
+                raise ValueError('License plate must not exceed 20 characters')
+            # Allow alphanumeric and common special characters
+            import re
+            if not re.match(r'^[A-Z0-9\-\s]+$', v):
+                raise ValueError('License plate can only contain letters, numbers, hyphens, and spaces')
+            return v
+        return v
+    
+    @field_validator('last_service_date')
+    @classmethod
+    def validate_last_service_date(cls, v):
+        if v is not None:
+            if v > date.today():
+                raise ValueError('Last service date cannot be in the future')
+        return v
     
     @field_validator('year')
     @classmethod

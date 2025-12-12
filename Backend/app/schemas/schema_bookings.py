@@ -33,6 +33,35 @@ class BookingCreate(BaseModel):
     mechanic_notes: Optional[str] = None
     customer_notes: Optional[str] = None
     
+    @field_validator('mechanic_notes', 'customer_notes')
+    @classmethod
+    def validate_notes(cls, v):
+        if v is not None:
+            if v and not v.strip():
+                return None  # Convert whitespace-only to None
+            if len(v) > 1000:
+                raise ValueError('Notes must not exceed 1000 characters')
+            return v.strip() if v else None
+        return v
+    
+    @field_validator('booking_date')
+    @classmethod
+    def validate_booking_date(cls, v):
+        # Booking date cannot be too far in the past (more than 1 year)
+        from datetime import timedelta
+        one_year_ago = date.today() - timedelta(days=365)
+        if v < one_year_ago:
+            raise ValueError('Booking date cannot be more than 1 year in the past')
+        return v
+    
+    @field_validator('scheduled_date')
+    @classmethod
+    def validate_scheduled_date(cls, v):
+        # Scheduled date should not be too far in the past
+        if v < date.today():
+            raise ValueError('Scheduled date cannot be in the past')
+        return v
+    
     @field_validator('vehicle_id')
     @classmethod
     def validate_vehicle_id(cls, v):
@@ -66,6 +95,26 @@ class BookingUpdate(BaseModel):
     actual_cost: Optional[Decimal] = None
     mechanic_notes: Optional[str] = None
     customer_notes: Optional[str] = None
+    
+    @field_validator('mechanic_notes', 'customer_notes')
+    @classmethod
+    def validate_notes(cls, v):
+        if v is not None:
+            if v and not v.strip():
+                return None  # Convert whitespace-only to None
+            if len(v) > 1000:
+                raise ValueError('Notes must not exceed 1000 characters')
+            return v.strip() if v else None
+        return v
+    
+    @field_validator('scheduled_date')
+    @classmethod
+    def validate_scheduled_date(cls, v):
+        if v is not None:
+            # Scheduled date should not be in the past when updating
+            if v < date.today():
+                raise ValueError('Scheduled date cannot be in the past')
+        return v
     
     @field_validator('estimated_cost', 'actual_cost')
     @classmethod

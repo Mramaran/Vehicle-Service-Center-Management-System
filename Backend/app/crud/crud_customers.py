@@ -32,6 +32,10 @@ def get_customer_by_id(db: Session, customer_id: int):
 def get_customer_by_email(db: Session, email: str):
     return db.query(Customer).filter(Customer.email == email).first()
 
+# Get customer by phone
+def get_customer_by_phone(db: Session, phone: str):
+    return db.query(Customer).filter(Customer.phone == phone).first()
+
 # Update a customer
 def update_customer(db: Session, customer_id: int, customer_update: CustomerUpdate):
     customer = get_customer_by_id(db, customer_id)
@@ -63,9 +67,11 @@ def delete_customer(db: Session, customer_id: int):
 
 # Search customers by name, email, or phone
 def search_customers(db: Session, search_term: str):
-    search_pattern = f"%{search_term}%"
+    # Escape special LIKE characters to prevent SQL injection
+    escaped_term = search_term.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+    search_pattern = f"%{escaped_term}%"
     return db.query(Customer).filter(
-        (Customer.name.like(search_pattern)) |
-        (Customer.email.like(search_pattern)) |
-        (Customer.phone.like(search_pattern))
+        (Customer.name.like(search_pattern, escape='\\')) |
+        (Customer.email.like(search_pattern, escape='\\')) |
+        (Customer.phone.like(search_pattern, escape='\\'))
     ).all()

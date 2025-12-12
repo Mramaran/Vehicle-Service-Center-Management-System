@@ -1,12 +1,12 @@
 # Booking API Routes
 # These are the endpoints that users will call to interact with bookings
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Path
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from datetime import date
 from app.database.database import get_db
-from app.schemas.schema_bookings import BookingCreate, BookingUpdate, BookingStatusUpdate, BookingResponse
+from app.schemas.schema_bookings import BookingCreate, BookingUpdate, BookingStatusUpdate, BookingResponse, BookingStatus
 from app.crud import crud_bookings, crud_vehicles
 
 # Create a router for booking endpoints
@@ -33,18 +33,10 @@ def get_bookings(
     bookings = crud_bookings.get_bookings(db, skip=skip, limit=limit)
     return bookings
 
-# GET /bookings/{id} - Get a specific booking
-@router.get("/{booking_id}", response_model=BookingResponse)
-def get_booking(booking_id: int, db: Session = Depends(get_db)):
-    booking = crud_bookings.get_booking_by_id(db, booking_id)
-    if not booking:
-        raise HTTPException(status_code=404, detail="Booking not found")
-    return booking
-
 # GET /bookings/status/{status} - Get bookings by status
 @router.get("/status/{status}", response_model=List[BookingResponse])
-def get_bookings_by_status(status: str, db: Session = Depends(get_db)):
-    bookings = crud_bookings.get_bookings_by_status(db, status)
+def get_bookings_by_status(status: BookingStatus, db: Session = Depends(get_db)):
+    bookings = crud_bookings.get_bookings_by_status(db, status.value)
     return bookings
 
 # GET /bookings/date/{date} - Get bookings for a specific date
@@ -59,11 +51,28 @@ def get_upcoming_bookings(db: Session = Depends(get_db)):
     bookings = crud_bookings.get_upcoming_bookings(db)
     return bookings
 
+# GET /bookings/search - Search bookings
+@router.get("/search", response_model=List[BookingResponse])
+def search_bookings(
+    vehicle_id: Optional[int] = Query(None, gt=0),
+    db: Session = Depends(get_db)
+):
+    bookings = crud_bookings.search_bookings(db, vehicle_id=vehicle_id)
+    return bookings
+
+# GET /bookings/{id} - Get a specific booking
+@router.get("/{booking_id}", response_model=BookingResponse)
+def get_booking(booking_id: int = Path(..., gt=0), db: Session = Depends(get_db)):
+    booking = crud_bookings.get_booking_by_id(db, booking_id)
+    if not booking:
+        raise HTTPException(status_code=404, detail="Booking not found")
+    return booking
+
 # PUT /bookings/{id} - Update a booking
 @router.put("/{booking_id}", response_model=BookingResponse)
 def update_booking(
-    booking_id: int,
-    booking_update: BookingUpdate,
+    booking_id: int = Path(..., gt=0),
+    booking_update: BookingUpdate = None,
     db: Session = Depends(get_db)
 ):
     # Get existing booking to validate dates
@@ -85,8 +94,8 @@ def update_booking(
 # PUT /bookings/{id}/status - Update booking status
 @router.put("/{booking_id}/status", response_model=BookingResponse)
 def update_booking_status(
-    booking_id: int,
-    status_update: BookingStatusUpdate,
+    booking_id: int = Path(..., gt=0),
+    status_update: BookingStatusUpdate = None,
     db: Session = Depends(get_db)
 ):
     booking = crud_bookings.update_booking_status(db, booking_id, status_update)
@@ -96,17 +105,8 @@ def update_booking_status(
 
 # DELETE /bookings/{id} - Delete a booking
 @router.delete("/{booking_id}")
-def delete_booking(booking_id: int, db: Session = Depends(get_db)):
+def delete_booking(booking_id: int = Path(..., gt=0), db: Session = Depends(get_db)):
     success = crud_bookings.delete_booking(db, booking_id)
     if not success:
         raise HTTPException(status_code=404, detail="Booking not found")
     return {"message": "Booking deleted successfully"}
-
-# GET /bookings/search - Search bookings
-@router.get("/search", response_model=List[BookingResponse])
-def search_bookings(
-    vehicle_id: Optional[int] = Query(None),
-    db: Session = Depends(get_db)
-):
-    bookings = crud_bookings.search_bookings(db, vehicle_id=vehicle_id)
-    return bookings

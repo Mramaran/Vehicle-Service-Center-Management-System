@@ -13,6 +13,20 @@ class CustomerCreate(BaseModel):
     phone: str
     address: Optional[str] = None
     
+    @field_validator('name')
+    @classmethod
+    def validate_name(cls, v):
+        if not v or not v.strip():
+            raise ValueError('Name cannot be empty')
+        # Check if name contains only alphabets and spaces
+        if not re.match(r'^[A-Za-z\s]+$', v):
+            raise ValueError('Name must contain only alphabets and spaces')
+        if len(v.strip()) < 2:
+            raise ValueError('Name must be at least 2 characters long')
+        if len(v.strip()) > 100:
+            raise ValueError('Name must not exceed 100 characters')
+        return v.strip()
+    
     @field_validator('phone')
     @classmethod
     def validate_phone(cls, v):
@@ -23,6 +37,23 @@ class CustomerCreate(BaseModel):
         if not digits_only.isdigit():
             raise ValueError('Phone number must contain only digits')
         return digits_only
+    
+    @field_validator('address')
+    @classmethod
+    def validate_address(cls, v):
+        if v is not None:
+            # Convert empty string to None
+            if not v or not v.strip():
+                if v == '':
+                    return None
+                raise ValueError('Address cannot be only whitespace')
+            v = v.strip()
+            if len(v) < 5:
+                raise ValueError('Address must be at least 5 characters long')
+            if len(v) > 200:
+                raise ValueError('Address must not exceed 200 characters')
+            return v
+        return None
 
 # Schema for updating a customer
 class CustomerUpdate(BaseModel):
@@ -30,6 +61,22 @@ class CustomerUpdate(BaseModel):
     email: Optional[EmailStr] = None
     phone: Optional[str] = None
     address: Optional[str] = None
+    
+    @field_validator('name')
+    @classmethod
+    def validate_name(cls, v):
+        if v is None:
+            return v
+        if not v or not v.strip():
+            raise ValueError('Name cannot be empty')
+        # Check if name contains only alphabets and spaces
+        if not re.match(r'^[A-Za-z\s]+$', v):
+            raise ValueError('Name must contain only alphabets and spaces')
+        if len(v.strip()) < 2:
+            raise ValueError('Name must be at least 2 characters long')
+        if len(v.strip()) > 100:
+            raise ValueError('Name must not exceed 100 characters')
+        return v.strip()
     
     @field_validator('phone')
     @classmethod
@@ -43,6 +90,23 @@ class CustomerUpdate(BaseModel):
         if not digits_only.isdigit():
             raise ValueError('Phone number must contain only digits')
         return digits_only
+    
+    @field_validator('address')
+    @classmethod
+    def validate_address(cls, v):
+        if v is not None:
+            # Convert empty string to None
+            if not v or not v.strip():
+                if v == '':
+                    return None
+                raise ValueError('Address cannot be only whitespace')
+            v = v.strip()
+            if len(v) < 5:
+                raise ValueError('Address must be at least 5 characters long')
+            if len(v) > 200:
+                raise ValueError('Address must not exceed 200 characters')
+            return v
+        return None
 
 # Schema for returning customer data
 class CustomerResponse(BaseModel):

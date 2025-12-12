@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Service Center - API Test Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .api-status {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .api-status.online {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .api-status.offline {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .tab.active {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #007bff;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        button.danger {
+            background-color: #dc3545;
+        }
+        
+        button.danger:hover {
+            background-color: #c82333;
+        }
+        
+        button.secondary {
+            background-color: #6c757d;
+        }
+        
+        button.secondary:hover {
+            background-color: #545b62;
+        }
+        
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .response h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .response pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+        
+        .success {
+            color: #28a745;
+        }
+        
+        .error {
+            color: #dc3545;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        table th, table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        table th {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .action-buttons button {
+            padding: 5px 10px;
+            font-size: 12px;
+            margin: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚗 Vehicle Service Center - API Tester</h1>
+        <div id="apiStatus" class="api-status">Checking API status...</div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('customers')">👥 Customers</button>
+            <button class="tab" onclick="switchTab('vehicles')">🚙 Vehicles</button>
+            <button class="tab" onclick="switchTab('bookings')">📅 Bookings</button>
+        </div>
+        
+        <!-- CUSTOMERS TAB -->
+        <div id="customers" class="tab-content active">
+            <div class="section">
+                <h3>Create New Customer</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Name *</label>
+                        <input type="text" id="customerName" placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="customerEmail" placeholder="john@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone * (10 digits)</label>
+                        <input type="text" id="customerPhone" placeholder="1234567890">
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" id="customerAddress" placeholder="123 Main St">
+                    </div>
+                </div>
+                <button onclick="createCustomer()">Create Customer</button>
+                <div id="createCustomerResponse" class="response" style="display:none;"></div>
+            </div>
+            
+            <div class="section">
+                <h3>Get All Customers</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Page</label>
+                        <input type="number" id="customerPage" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Limit</label>
+                        <input type="number" id="customerLimit" value="10" min="1" max="100">
+                    </div>
+                </div>
+                <button onclick="getAllCustomers()">Get Customers</button>
+                <button class="secondary" onclick="getCustomerById()">Get by ID</button>
+                <div id="getAllCustomersResponse" class="response" style="display:none;"></div>
+            </div>
+            
+            <div class="section">
+                <h3>Search Customers</h3>
+                <div class="form-group">
+                    <label>Search Term</label>
+                    <input type="text" id="customerSearch" placeholder="Search by name, email, or phone">
+                </div>
+                <button onclick="searchCustomers()">Search</button>
+                <div id="searchCustomersResponse" class="response" style="display:none;"></div>
+            </div>
+            
+            <div class="section">
+                <h3>Update Customer</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Customer ID *</label>
+                        <input type="number" id="updateCustomerId" placeholder="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="updateCustomerName" placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="updateCustomerEmail" placeholder="john@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" id="updateCustomerPhone" placeholder="1234567890">
+                    </div>
+                </div>
+                <button onclick="updateCustomer()">Update Customer</button>
+                <button class="danger" onclick="deleteCustomer()">Delete Customer</button>
+                <div id="updateCustomerResponse" class="response" style="display:none;"></div>
+            </div>
+        </div>
+        
+        <!-- VEHICLES TAB -->
+        <div id="vehicles" class="tab-content">
+            <div class="section">
+                <h3>Add New Vehicle</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Customer ID *</label>
+                        <input type="number" id="vehicleCustomerId" placeholder="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Make *</label>
+                        <input type="text" id="vehicleMake" placeholder="Toyota">
+                    </div>
+                    <div class="form-group">
+                        <label>Model *</label>
+                        <input type="text" id="vehicleModel" placeholder="Camry">
+                    </div>
+                    <div class="form-group">
+                        <label>Year * (1886-2026)</label>
+                        <input type="number" id="vehicleYear" placeholder="2020">
+                    </div>
+                    <div class="form-group">
+                        <label>License Plate *</label>
+                        <input type="text" id="vehicleLicensePlate" placeholder="ABC1234">
+                    </div>
+                    <div class="form-group">
+                        <label>Mileage</label>
+                        <input type="number" id="vehicleMileage" placeholder="50000">
+                    </div>
+                    <div class="form-group">
+                        <label>Last Service Date</label>
+                        <input type="date" id="vehicleLastServiceDate">
+                    </div>
+                </div>
+                <button onclick="createVehicle()">Add Vehicle</button>
+                <div id="createVehicleResponse" class="response" style="display:none;"></div>
+            </div>
+            
+            <div class="section">
+                <h3>Get All Vehicles</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Page</label>
+                        <input type="number" id="vehiclePage" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Limit</label>
+                        <input type="number" id="vehicleLimit" value="10" min="1" max="100">
+                    </div>
+                </div>
+                <button onclick="getAllVehicles()">Get Vehicles</button>
+                <button class="secondary" onclick="getVehicleById()">Get by ID</button>
+                <button class="secondary" onclick="getVehiclesByCustomer()">Get by Customer ID</button>
+                <div id="getAllVehiclesResponse" class="response" style="display:none;"></div>
+            </div>
+            
+            <div class="section">
+                <h3>Filter Vehicles</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Make</label>
+                        <input type="text" id="filterMake" placeholder="Toyota">
+                    </div>
+                    <div class="form-group">
+                        <label>Model</label>
+                        <input type="text" id="filterModel" placeholder="Camry">
+                    </div>
+                    <div class="form-group">
+                        <label>Year</label>
+                        <input type="number" id="filterYear" placeholder="2020">
+                    </div>
+                </div>
+                <button onclick="filterVehicles()">Filter</button>
+                <div id="filterVehiclesResponse" class="response" style="display:none;"></div>
+            </div>
+            
+            <div class="section">
+                <h3>Update Vehicle</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Vehicle ID *</label>
+                        <input type="number" id="updateVehicleId" placeholder="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Make</label>
+                        <input type="text" id="updateVehicleMake" placeholder="Toyota">
+                    </div>
+                    <div class="form-group">
+                        <label>Model</label>
+                        <input type="text" id="updateVehicleModel" placeholder="Camry">
+                    </div>
+                    <div class="form-group">
+                        <label>Mileage</label>
+                        <input type="number" id="updateVehicleMileage" placeholder="60000">
+                    </div>
+                </div>
+                <button onclick="updateVehicle()">Update Vehicle</button>
+                <button class="danger" onclick="deleteVehicle()">Delete Vehicle</button>
+                <div id="updateVehicleResponse" class="response" style="display:none;"></div>
+            </div>
+        </div>
+        
+        <!-- BOOKINGS TAB -->
+        <div id="bookings" class="tab-content">
+            <div class="section">
+                <h3>Create New Booking</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Vehicle ID *</label>
+                        <input type="number" id="bookingVehicleId" placeholder="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Service Type *</label>
+                        <select id="bookingServiceType">
+                            <option value="Routine">Routine</option>
+                            <option value="Repair">Repair</option>
+                            <option value="Accident">Accident</option>
+                            <option value="Custom">Custom</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Booking Date *</label>
+                        <input type="date" id="bookingDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Scheduled Date *</label>
+                        <input type="date" id="scheduledDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="bookingStatus">
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Estimated Cost</label>
+                        <input type="number" step="0.01" id="estimatedCost" placeholder="299.99">
+                    </div>
+                    <div class="form-group">
+                        <label>Customer Notes</label>
+                        <textarea id="customerNotes" placeholder="Any special instructions..."></textarea>
+                    </div>
+                </div>
+                <button onclick="createBooking()">Create Booking</button>
+                <div id="createBookingResponse" class="response" style="display:none;"></div>
+            </div>
+            
+            <div class="section">
+                <h3>Get All Bookings</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Page</label>
+                        <input type="number" id="bookingPage" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Limit</label>
+                        <input type="number" id="bookingLimit" value="10" min="1" max="100">
+                    </div>
+                </div>
+                <button onclick="getAllBookings()">Get Bookings</button>
+                <button class="secondary" onclick="getBookingById()">Get by ID</button>
+                <button class="secondary" onclick="getUpcomingBookings()">Get Upcoming</button>
+                <div id="getAllBookingsResponse" class="response" style="display:none;"></div>
+            </div>
+            
+            <div class="section">
+                <h3>Filter Bookings</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="filterStatus">
+                            <option value="">All</option>
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="filterDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Vehicle ID</label>
+                        <input type="number" id="filterVehicleId" placeholder="1">
+                    </div>
+                </div>
+                <button onclick="getBookingsByStatus()">Filter by Status</button>
+                <button onclick="getBookingsByDate()">Filter by Date</button>
+                <button onclick="searchBookings()">Search by Vehicle</button>
+                <div id="filterBookingsResponse" class="response" style="display:none;"></div>
+            </div>
+            
+            <div class="section">
+                <h3>Update Booking</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Booking ID *</label>
+                        <input type="number" id="updateBookingId" placeholder="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="updateBookingStatus">
+                            <option value="">Don't change</option>
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Actual Cost</label>
+                        <input type="number" step="0.01" id="updateActualCost" placeholder="349.99">
+                    </div>
+                    <div class="form-group">
+                        <label>Mechanic Notes</label>
+                        <textarea id="mechanicNotes" placeholder="Service completed..."></textarea>
+                    </div>
+                </div>
+                <button onclick="updateBooking()">Update Booking</button>
+                <button onclick="updateBookingStatus()">Update Status Only</button>
+                <button class="danger" onclick="deleteBooking()">Delete Booking</button>
+                <div id="updateBookingResponse" class="response" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000';
+        
+        // Check API status on load
+        window.onload = async () => {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                document.getElementById('apiStatus').textContent = '✓ API is Online - ' + data.message;
+                document.getElementById('apiStatus').className = 'api-status online';
+            } catch (error) {
+                document.getElementById('apiStatus').textContent = '✗ API is Offline - Please start the backend server';
+                document.getElementById('apiStatus').className = 'api-status offline';
+            }
+            
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bookingDate').value = today;
+            document.getElementById('scheduledDate').value = today;
+        };
+        
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+        
+        // Display response
+        function displayResponse(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.innerHTML = `
+                <h4 class="${isError ? 'error' : 'success'}">${isError ? '❌ Error' : '✓ Success'}</h4>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+        }
+        
+        // CUSTOMER FUNCTIONS
+        async function createCustomer() {
+            try {
+                const response = await fetch(`${API_BASE}/customers/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        name: document.getElementById('customerName').value,
+                        email: document.getElementById('customerEmail').value,
+                        phone: document.getElementById('customerPhone').value,
+                        address: document.getElementById('customerAddress').value || null
+                    })
+                });
+                const data = await response.json();
+                displayResponse('createCustomerResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('createCustomerResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function getAllCustomers() {
+            try {
+                const page = document.getElementById('customerPage').value;
+                const limit = document.getElementById('customerLimit').value;
+                const response = await fetch(`${API_BASE}/customers/?page=${page}&limit=${limit}`);
+                const data = await response.json();
+                displayResponse('getAllCustomersResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('getAllCustomersResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function getCustomerById() {
+            const id = prompt('Enter Customer ID:');
+            if (!id) return;
+            try {
+                const response = await fetch(`${API_BASE}/customers/${id}`);
+                const data = await response.json();
+                displayResponse('getAllCustomersResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('getAllCustomersResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function searchCustomers() {
+            try {
+                const search = document.getElementById('customerSearch').value;
+                const response = await fetch(`${API_BASE}/customers/search?search=${encodeURIComponent(search)}`);
+                const data = await response.json();
+                displayResponse('searchCustomersResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('searchCustomersResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function updateCustomer() {
+            try {
+                const id = document.getElementById('updateCustomerId').value;
+                const body = {};
+                const name = document.getElementById('updateCustomerName').value;
+                const email = document.getElementById('updateCustomerEmail').value;
+                const phone = document.getElementById('updateCustomerPhone').value;
+                
+                if (name) body.name = name;
+                if (email) body.email = email;
+                if (phone) body.phone = phone;
+                
+                const response = await fetch(`${API_BASE}/customers/${id}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+                });
+                const data = await response.json();
+                displayResponse('updateCustomerResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('updateCustomerResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function deleteCustomer() {
+            const id = document.getElementById('updateCustomerId').value;
+            if (!confirm(`Delete customer ${id}?`)) return;
+            try {
+                const response = await fetch(`${API_BASE}/customers/${id}`, {method: 'DELETE'});
+                const data = await response.json();
+                displayResponse('updateCustomerResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('updateCustomerResponse', {error: error.message}, true);
+            }
+        }
+        
+        // VEHICLE FUNCTIONS
+        async function createVehicle() {
+            try {
+                const response = await fetch(`${API_BASE}/vehicles/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        customer_id: parseInt(document.getElementById('vehicleCustomerId').value),
+                        make: document.getElementById('vehicleMake').value,
+                        model: document.getElementById('vehicleModel').value,
+                        year: parseInt(document.getElementById('vehicleYear').value),
+                        license_plate: document.getElementById('vehicleLicensePlate').value,
+                        mileage: parseInt(document.getElementById('vehicleMileage').value) || null,
+                        last_service_date: document.getElementById('vehicleLastServiceDate').value || null
+                    })
+                });
+                const data = await response.json();
+                displayResponse('createVehicleResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('createVehicleResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function getAllVehicles() {
+            try {
+                const page = document.getElementById('vehiclePage').value;
+                const limit = document.getElementById('vehicleLimit').value;
+                const response = await fetch(`${API_BASE}/vehicles/?page=${page}&limit=${limit}`);
+                const data = await response.json();
+                displayResponse('getAllVehiclesResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('getAllVehiclesResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function getVehicleById() {
+            const id = prompt('Enter Vehicle ID:');
+            if (!id) return;
+            try {
+                const response = await fetch(`${API_BASE}/vehicles/${id}`);
+                const data = await response.json();
+                displayResponse('getAllVehiclesResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('getAllVehiclesResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function getVehiclesByCustomer() {
+            const id = prompt('Enter Customer ID:');
+            if (!id) return;
+            try {
+                const response = await fetch(`${API_BASE}/vehicles/customer/${id}`);
+                const data = await response.json();
+                displayResponse('getAllVehiclesResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('getAllVehiclesResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function filterVehicles() {
+            try {
+                const make = document.getElementById('filterMake').value;
+                const model = document.getElementById('filterModel').value;
+                const year = document.getElementById('filterYear').value;
+                
+                const params = new URLSearchParams();
+                if (make) params.append('make', make);
+                if (model) params.append('model', model);
+                if (year) params.append('year', year);
+                
+                const response = await fetch(`${API_BASE}/vehicles/filter?${params}`);
+                const data = await response.json();
+                displayResponse('filterVehiclesResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('filterVehiclesResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function updateVehicle() {
+            try {
+                const id = document.getElementById('updateVehicleId').value;
+                const body = {};
+                const make = document.getElementById('updateVehicleMake').value;
+                const model = document.getElementById('updateVehicleModel').value;
+                const mileage = document.getElementById('updateVehicleMileage').value;
+                
+                if (make) body.make = make;
+                if (model) body.model = model;
+                if (mileage) body.mileage = parseInt(mileage);
+                
+                const response = await fetch(`${API_BASE}/vehicles/${id}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+                });
+                const data = await response.json();
+                displayResponse('updateVehicleResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('updateVehicleResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function deleteVehicle() {
+            const id = document.getElementById('updateVehicleId').value;
+            if (!confirm(`Delete vehicle ${id}?`)) return;
+            try {
+                const response = await fetch(`${API_BASE}/vehicles/${id}`, {method: 'DELETE'});
+                const data = await response.json();
+                displayResponse('updateVehicleResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('updateVehicleResponse', {error: error.message}, true);
+            }
+        }
+        
+        // BOOKING FUNCTIONS
+        async function createBooking() {
+            try {
+                const response = await fetch(`${API_BASE}/bookings/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        vehicle_id: parseInt(document.getElementById('bookingVehicleId').value),
+                        service_type: document.getElementById('bookingServiceType').value,
+                        booking_date: document.getElementById('bookingDate').value,
+                        scheduled_date: document.getElementById('scheduledDate').value,
+                        status: document.getElementById('bookingStatus').value,
+                        estimated_cost: parseFloat(document.getElementById('estimatedCost').value) || null,
+                        customer_notes: document.getElementById('customerNotes').value || null
+                    })
+                });
+                const data = await response.json();
+                displayResponse('createBookingResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('createBookingResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function getAllBookings() {
+            try {
+                const page = document.getElementById('bookingPage').value;
+                const limit = document.getElementById('bookingLimit').value;
+                const response = await fetch(`${API_BASE}/bookings/?page=${page}&limit=${limit}`);
+                const data = await response.json();
+                displayResponse('getAllBookingsResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('getAllBookingsResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function getBookingById() {
+            const id = prompt('Enter Booking ID:');
+            if (!id) return;
+            try {
+                const response = await fetch(`${API_BASE}/bookings/${id}`);
+                const data = await response.json();
+                displayResponse('getAllBookingsResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('getAllBookingsResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function getUpcomingBookings() {
+            try {
+                const response = await fetch(`${API_BASE}/bookings/upcoming`);
+                const data = await response.json();
+                displayResponse('getAllBookingsResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('getAllBookingsResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function getBookingsByStatus() {
+            try {
+                const status = document.getElementById('filterStatus').value;
+                if (!status) {
+                    alert('Please select a status');
+                    return;
+                }
+                const response = await fetch(`${API_BASE}/bookings/status/${encodeURIComponent(status)}`);
+                const data = await response.json();
+                displayResponse('filterBookingsResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('filterBookingsResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function getBookingsByDate() {
+            try {
+                const date = document.getElementById('filterDate').value;
+                if (!date) {
+                    alert('Please select a date');
+                    return;
+                }
+                const response = await fetch(`${API_BASE}/bookings/date/${date}`);
+                const data = await response.json();
+                displayResponse('filterBookingsResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('filterBookingsResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function searchBookings() {
+            try {
+                const vehicleId = document.getElementById('filterVehicleId').value;
+                const params = new URLSearchParams();
+                if (vehicleId) params.append('vehicle_id', vehicleId);
+                
+                const response = await fetch(`${API_BASE}/bookings/search?${params}`);
+                const data = await response.json();
+                displayResponse('filterBookingsResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('filterBookingsResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function updateBooking() {
+            try {
+                const id = document.getElementById('updateBookingId').value;
+                const body = {};
+                const status = document.getElementById('updateBookingStatus').value;
+                const actualCost = document.getElementById('updateActualCost').value;
+                const mechanicNotes = document.getElementById('mechanicNotes').value;
+                
+                if (status) body.status = status;
+                if (actualCost) body.actual_cost = parseFloat(actualCost);
+                if (mechanicNotes) body.mechanic_notes = mechanicNotes;
+                
+                const response = await fetch(`${API_BASE}/bookings/${id}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+                });
+                const data = await response.json();
+                displayResponse('updateBookingResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('updateBookingResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function updateBookingStatus() {
+            try {
+                const id = document.getElementById('updateBookingId').value;
+                const status = document.getElementById('updateBookingStatus').value;
+                
+                if (!status) {
+                    alert('Please select a status');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE}/bookings/${id}/status`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({status: status})
+                });
+                const data = await response.json();
+                displayResponse('updateBookingResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('updateBookingResponse', {error: error.message}, true);
+            }
+        }
+        
+        async function deleteBooking() {
+            const id = document.getElementById('updateBookingId').value;
+            if (!confirm(`Delete booking ${id}?`)) return;
+            try {
+                const response = await fetch(`${API_BASE}/bookings/${id}`, {method: 'DELETE'});
+                const data = await response.json();
+                displayResponse('updateBookingResponse', data, !response.ok);
+            } catch (error) {
+                displayResponse('updateBookingResponse', {error: error.message}, true);
+            }
+        }
+    </script>
+</body>
+</html>

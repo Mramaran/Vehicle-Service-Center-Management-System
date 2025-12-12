@@ -76,9 +76,13 @@ def filter_vehicles(db: Session, make: Optional[str] = None, model: Optional[str
     query = db.query(Vehicle)
     
     if make:
-        query = query.filter(Vehicle.make.like(f"%{make}%"))
+        # Escape special LIKE characters to prevent SQL injection
+        escaped_make = make.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+        query = query.filter(Vehicle.make.like(f"%{escaped_make}%", escape='\\'))
     if model:
-        query = query.filter(Vehicle.model.like(f"%{model}%"))
+        # Escape special LIKE characters to prevent SQL injection
+        escaped_model = model.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+        query = query.filter(Vehicle.model.like(f"%{escaped_model}%", escape='\\'))
     if year:
         query = query.filter(Vehicle.year == year)
     

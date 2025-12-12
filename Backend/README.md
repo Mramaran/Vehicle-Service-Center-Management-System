@@ -32,10 +32,10 @@ Make sure you have Python 3.8 or higher installed on your computer.
 cd "D:\AI Lab\Vehicle\Backend"
 
 # Create a virtual environment
-python -m venv venv
+python -m venv .venv
 
 # Activate it (Windows)
-venv\Scripts\activate
+.venv\Scripts\activate
 
 # Activate it (Mac/Linux)
 source venv/bin/activate
