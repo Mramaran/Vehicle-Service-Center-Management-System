@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* Vehicle Service Theme - Professional Automotive Color Scheme */
+:root {
+  /* Main Colors */
+  --background: #f5f7fa;
+  --foreground: #1a1a1a;
+  
+  /* Vehicle Theme Colors */
+  --primary: #1e3a8a; /* Deep Blue - Professional */
+  --primary-dark: #1e40af;
+  --primary-light: #3b82f6;
+  
+  --secondary: #475569; /* Slate Gray - Automotive */
+  --secondary-dark: #334155;
+  --secondary-light: #64748b;
+  
+  --accent: #f59e0b; /* Amber - Warning/Alert */
+  --success: #10b981; /* Green - Success */
+  --danger: #ef4444; /* Red - Danger */
+  --info: #3b82f6; /* Blue - Info */
+  
+  /* Text Colors */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  
+  /* Background Colors */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-hover: #e2e8f0;
+  
+  /* Border Colors */
+  --border-color: #cbd5e1;
+  --border-light: #e2e8f0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+/* High Visibility Text Classes */
+.text-visible {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* Vehicle Theme Utilities */
+.bg-vehicle-primary {
+  background-color: var(--primary);
+  color: white;
+}
+
+.bg-vehicle-secondary {
+  background-color: var(--secondary);
+  color: white;
+}
+
+.text-vehicle-primary {
+  color: var(--primary);
+}
+
+.border-vehicle {
+  border-color: var(--border-color);
+}
