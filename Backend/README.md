@@ -29,6 +29,7 @@ Make sure you have Python 3.8 or higher installed on your computer.
 ### Step 2: Create a Virtual Environment
 ```bash
 # Navigate to the Backend folder
+
 cd "D:\AI Lab\Vehicle\Backend"
 
 # Create a virtual environment
